@@ -1,18 +1,24 @@
-const CACHE_NAME = 'stride-cache-v2';
+const CACHE_NAME = 'stride-cache-v2.1';
 
 // Lista exactă cu fișierele aplicației tale care formează interfața
 const urlsToCache = [
   './',
   './index.html',
   './main.css',
+  './manifest.json',
   './app.js',
+  './api.js',
+  './notification.js',
+  './tasks.js',
+  './token.js',
+  './ui.js',
   './icons/stride-icon-192.png',
   './icons/stride-icon-512.png',
   './icons/play.png',
   './icons/pause.png'
 ];
 
-// FAZA 1: Când instalezi aplicația, descarcă și bagă în "seif" (Cache) toate fișierele de mai sus
+// FAZA 1: Când instalezi aplicația, salvează fișierele în cache și activează imediat noul Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -20,22 +26,41 @@ self.addEventListener('install', (event) => {
         console.log('Fișierele au fost salvate în cache pentru modul offline!');
         return cache.addAll(urlsToCache);
       })
+      .then(() => self.skipWaiting())
   );
 });
 
-// FAZA 2: Când deschizi aplicația, interceptează orice cerere către aceste fișiere
+// FAZA 2: La activare, șterge cache-urile vechi și preia controlul paginilor deschise
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter((name) => name !== CACHE_NAME)
+            .map((name) => caches.delete(name))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+// FAZA 3: Încearcă rețeaua prima dată (network-first) și revino la cache doar dacă ești offline
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes("api.github.com"))
-    return;
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+
   event.respondWith(
-    caches.match(event.request)
-      .then((response) => {
-        // Dacă fișierul există în Cache, dă-l direct de acolo (super rapid, merge offline)
-        if (response) {
-          return response;
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
         }
-        // Dacă nu e în Cache (de ex. faci fetch la API-ul GitHub), mergi pe internet normal
-        return fetch(event.request);
+        return networkResponse;
       })
+      .catch(() => caches.match(event.request))
   );
 });

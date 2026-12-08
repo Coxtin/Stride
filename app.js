@@ -279,4 +279,12 @@ window.addEventListener("online", () => {
 window.addEventListener("offline", () => {
     showSyncStatus("Offline! Local Save Only.", "offline");
     console.log("There is no internet! Only local save!");
-})
+});
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+            console.error("Service Worker registration failed:", error);
+        });
+    });
+}
