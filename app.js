@@ -186,6 +186,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         githubPAT.value = TOKEN.github_token || "";
         githubGistId.value = TOKEN.gist_id || "";
+        githubGistName.value = TOKEN.gist_name || "";
+
         toggleModal("settings-modal", true);
 
     });
