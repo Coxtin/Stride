@@ -393,7 +393,7 @@ input[type="password"]:focus {
     justify-content: center;
 }
 
-.stop-timer-btn, .finish-btn {
+.stop-timer-btn, .finish-btn{
     padding: 12px 24px;
     border-radius: 8px;
     font-size: 1rem;
@@ -422,6 +422,20 @@ input[type="password"]:focus {
 .finish-btn:hover {
     background: var(--primary-hover);
     border-color: var(--primary-hover);
+}
+
+.pause-timer-btn{
+    padding: 12px 24px;
+    background: white;
+    border-radius: 70%;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pause-timer-btn:hover{
+    background: #E5E7EB;
 }
 
 @media screen and (max-width: 600px) {
@@ -483,4 +497,8 @@ input[type="password"]:focus {
 
 h6 {
     color: red;
+}
+
+.notification-error{
+    display: none;
 }

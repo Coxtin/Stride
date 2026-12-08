@@ -1,5 +1,4 @@
-import { resetTaskFormUI } from "./ui.js";
-import { toggleModal } from "./ui.js";
+import { resetTaskFormUI, changeIcon } from "./ui.js";
 
 const SECONDS_IN_MINUTE = 60;
 const FOCUS_TIMER_TICK_MS = 1000;
@@ -12,6 +11,12 @@ let selectedDuration = null;
 let currentEditTaskId = null;
 let currentFocusTaskId = null;
 let currentFocusInterval = null;
+let currentTaskName = null;
+let focusOnTick = null;
+let focusOnFinish = null;
+let endTime = null;
+let remainingTime = null;
+let isRunning = false;
 
 export function saveTask(taskName, parsedDuration, parsedPriority, parsedPriorityColor) {
     
@@ -159,32 +164,32 @@ export function startFocusMode(taskId, onStart, onTick, onFinish) {
     }
 
     currentFocusTaskId = taskId;
-    let remainingTime = Number(task.duration) * SECONDS_IN_MINUTE;
+    focusOnTick = onTick;
+    focusOnFinish = onFinish;
+    currentTaskName = task.taskName;
+    isRunning = true;
+    
+    let durationInMiliseconds = Number(task.duration) * SECONDS_IN_MINUTE * 1000;
+    endTime = Date.now() + durationInMiliseconds;
 
-    if (onStart) onStart(task.taskName, remainingTime);
+    if (onStart) onStart(currentTaskName, Number(task.duration) * SECONDS_IN_MINUTE);
 
     if (currentFocusInterval) clearInterval(currentFocusInterval);
 
-    currentFocusInterval = setInterval(() => {
-        remainingTime--;
-
-        if (onTick) onTick(remainingTime);
-
-        if (remainingTime <= 0){
-            clearInterval(currentFocusInterval);
-            if (onFinish) onFinish();
-        }
-    }, FOCUS_TIMER_TICK_MS);
+    runFocusInterval(currentTaskName);
 
     return true;
-}
-
-
+};
 
 export function stopFocusMode() {
     if (currentFocusInterval) {
         clearInterval(currentFocusInterval);
+        isRunning = false;
         currentFocusInterval = null;
+        focusOnFinish = null;
+        focusOnTick = null;
+        isRunning = false;
+        changeIcon(isRunning);
     }
 }
 
@@ -198,5 +203,33 @@ export function finishFocusMode() {
 export function updateTasksArray(newTasks) {
     if (newTasks) {
         tasksArray = newTasks;
+    }
+}
+
+function runFocusInterval(name){
+
+    currentFocusInterval = setInterval(() => {
+        const msRemaining = endTime - Date.now();
+        const timeToFocus = Math.max(0, Math.ceil(msRemaining / 1000));
+        if (focusOnTick) focusOnTick(timeToFocus);
+
+        if (msRemaining <= 0){
+            clearInterval(currentFocusInterval);
+            if (focusOnFinish) focusOnFinish(name);
+        }
+    }, FOCUS_TIMER_TICK_MS);
+}
+
+export function toggleFocusMode(){
+    if (isRunning){
+        isRunning = false;
+        clearInterval(currentFocusInterval);
+        changeIcon(isRunning);
+        remainingTime = endTime - Date.now();
+    } else {
+        endTime = Date.now() + remainingTime;
+        isRunning = true;
+        changeIcon(isRunning);
+        runFocusInterval(currentTaskName);
     }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stride-cache-v1';
+const CACHE_NAME = 'stride-cache-v2';
 
 // Lista exactă cu fișierele aplicației tale care formează interfața
 const urlsToCache = [
@@ -6,8 +6,10 @@ const urlsToCache = [
   './index.html',
   './main.css',
   './app.js',
-  './stride-icon-192.png',
-  './stride-icon-512.png'
+  './icons/stride-icon-192.png',
+  './icons/stride-icon-512.png',
+  './icons/play.png',
+  './icons/pause.png'
 ];
 
 // FAZA 1: Când instalezi aplicația, descarcă și bagă în "seif" (Cache) toate fișierele de mai sus

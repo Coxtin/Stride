@@ -210,3 +210,14 @@ export function playSound(){
     oscillator.start();
     oscillator.stop(audioCtx.currentTime + BEEP_DURATION_SEC);
 }
+
+export function changeIcon(isRunning){
+
+    const imageIcon = document.getElementById("action-image");
+    if (isRunning){
+        imageIcon.src = "./icons/pause.png";
+    } else {
+        imageIcon.src = "./icons/play.png";
+    }
+
+}

@@ -2,6 +2,7 @@ import { loadTasksFromGist, cloudSync, scheduleCloudSync, forceSync, isOnline } 
 import { showTasks, showSyncStatus, toggleModal, initializeDurationSelection, initializePrioritySelection, updateHeaderUI, resetTaskFormUI, updateFocusTimer, playSound } from "./ui.js";
 import * as task from "./tasks.js";
 import { TOKEN } from "./token.js";
+import { grandOrRevokeNotifications, showNotification } from "./notification.js";
 
 const LOADING_FADE_OUT_MS = 500;
 
@@ -18,7 +19,6 @@ function showHeader () {
 
 
 document.addEventListener("DOMContentLoaded", async () => {
-
     let response = await loadTasksFromGist();
 
     if (response === null || response === "no-credentials"){
@@ -74,7 +74,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         else if (openFocusModal){
             const focusTitle = document.getElementById("working-task-name");
             const focusTime = document.getElementById("working-task-time");
-            
+            await grandOrRevokeNotifications();
+
             task.startFocusMode(taskId, 
                 (taskName, totalTime) => {
                     focusTitle.textContent = taskName;
@@ -84,10 +85,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 (remainingTime) => {
                     updateFocusTimer(focusTime, remainingTime);
                 },
-                () => {
+                (taskName) => {
+                    console.log("Task terminat!");
+                    showNotification(taskName);
                     focusTime.textContent = "00:00";
                     playSound();
-                    alert("The time expired! Have you finished?");
                 }
             );
             return;
@@ -231,6 +233,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("stop-timer-btn").addEventListener("click", () => {
         task.stopFocusMode();
         toggleModal("focus-modal", false);
+    });
+
+    document.getElementById("pause-timer-btn").addEventListener("click", () => {
+        task.toggleFocusMode();
     });
 
     document.getElementById("finish-btn").addEventListener("click", async () => {
